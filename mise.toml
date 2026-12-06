@@ -1,0 +1,34 @@
+[tools]
+python = "3.12"
+uv = "latest"
+
+[env]
+_.file = ".env"
+
+[tasks.build-bugsink]
+description = "Build the bugsink:tracelink image from the bugsink/bugsink#649 branch"
+run = "./build-bugsink.sh"
+
+[tasks.up]
+description = "Start the containers and create the shop project in Bugsink"
+run = [
+  "docker compose up -d",
+  "until curl -sf localhost:8000/health/ready > /dev/null; do sleep 1; done",
+  "./setup.sh",
+]
+
+[tasks.app]
+description = "Run the shop on port 5050"
+run = "uv run flask --app app run --port 5050"
+env = { FLASK_SKIP_DOTENV = "1" }  # mise already loads .env
+
+[tasks.checkout]
+description = "Hit the broken /checkout endpoint"
+run = [
+  "curl -s -o /dev/null -w 'GET /checkout: HTTP %{http_code}\n' localhost:5050/checkout",
+  "echo 'A 500 is expected: charge_card has a deliberate bug. Open the error at http://localhost:8000'",
+]
+
+[tasks.down]
+description = "Stop the containers and delete their data"
+run = "docker compose down -v"

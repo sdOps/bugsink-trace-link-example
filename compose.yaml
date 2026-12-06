@@ -1,0 +1,10 @@
+services:
+  bugsink:
+    image: bugsink:tracelink  # built from the TRACE_URL_TEMPLATE branch, see README
+    ports:
+      - "8000:8000"
+    environment:
+      SECRET_KEY: example-only-not-a-real-secret-key-0123456789abcdefghijklmnop
+      CREATE_SUPERUSER: admin@example.org:admin
+      BASE_URL: http://localhost:8000
+      PHONEHOME: "false"
