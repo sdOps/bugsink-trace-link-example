@@ -8,3 +8,29 @@ services:
       CREATE_SUPERUSER: admin@example.org:admin
       BASE_URL: http://localhost:8000
       PHONEHOME: "false"
+      # Opens the trace in Grafana Explore; Bugsink fills in {trace_id} and leaves the other braces alone
+      TRACE_URL_TEMPLATE: >-
+        http://localhost:3010/explore?schemaVersion=1&panes={"trace":{"datasource":"tempo","queries":[{"refId":"A","datasource":{"type":"tempo","uid":"tempo"},"queryType":"traceql","query":"{trace_id}"}],"range":{"from":"now-24h","to":"now"}}}
+
+  tempo:
+    image: grafana/tempo:3.1.1
+    command: "-target=all -config.file=/etc/tempo.yaml"
+    volumes:
+      - ./tempo.yaml:/etc/tempo.yaml
+      - tempo-data:/var/tempo
+    ports:
+      - "4318:4318"  # OTLP over HTTP, where the app sends its spans
+
+  grafana:
+    image: grafana/grafana:13.3.2
+    volumes:
+      - ./grafana-datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+    ports:
+      - "3010:3000"
+
+volumes:
+  tempo-data:
