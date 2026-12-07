@@ -3,12 +3,12 @@
 A small Flask shop that already reports errors to Bugsink with the Sentry SDK, and the changes it needs so that each error in Bugsink links to its trace in Grafana Tempo.
 It goes with [bugsink/bugsink#649](https://github.com/bugsink/bugsink/pull/649), which adds the `TRACE_URL_TEMPLATE` setting.
 
-The history has two commits:
+Two tags mark the interesting points in the history:
 
-1. `Flask shop that reports errors to Bugsink with the Sentry SDK`: the app before tracing.
-2. `Send traces to Tempo and link them from Bugsink`: what an existing app has to add.
+1. `before-tracing`: the app reporting errors to Bugsink, without tracing.
+2. `with-tracing`: the commit that adds what an existing app needs.
 
-Run `jj diff -r @-` (or `git show HEAD`) to see exactly what changes.
+Run `git show with-tracing` (or `jj show with-tracing`) to see exactly what changes.
 
 ## How it fits together
 
@@ -101,7 +101,7 @@ Then:
 
 The app sends spans in batches every few seconds, so if Grafana says the trace is not found, wait a moment and reload.
 
-To see the "before" state, check out the first commit (`jj new @--`, or `git checkout HEAD~1`), then `mise run down`, `mise run up` and `mise run app`, and hit `/checkout` again.
+To see the "before" state, check out `before-tracing` (`git checkout before-tracing`, or `jj new before-tracing`), then `mise run down`, `mise run up` and `mise run app`, and hit `/checkout` again.
 The event still has a `trace_id` under Contexts, but it is not in Tempo.
 
 ## Ports
@@ -121,3 +121,7 @@ For Grafana, also change the port in `TRACE_URL_TEMPLATE`.
 ```
 mise run down
 ```
+
+## License
+
+MIT, see [LICENSE](LICENSE).
